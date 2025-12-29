@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>連絡我 - Ting's Portfolio</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+<body>
+    <div class="frame">
+        <nav>
+            <a href="index.html" class="logo">Ting's Portfolio</a>
+            <ul>
+                <li><a href="index.html#about">About</a></li>
+                <li><a href="index.html#work-nav">Work</a></li>
+                <li><a href="contact.html">Contect</a></li>
+            </ul>
+        </nav>
+
+        <div class="content">
+            <!-- 連絡我頁面 -->
+            <section id="contact" class="works-page-three">
+                <div class="contact-container">
+                    <h2>連絡我</h2>
+                    <form class="contact-form" id="contact-form">
+                        <div class="form-group">
+                            <label for="email">聯絡郵件</label>
+                            <input type="email" id="email" name="email" placeholder="" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="description">內容</label>
+                            <textarea id="description" name="description" rows="6" placeholder="" required></textarea>
+                        </div>
+                        <button type="submit" class="submit-btn">送出</button>
+                        <div id="form-message" class="form-message"></div>
+                    </form>
+                    <div class="contact-info">
+                        <a href="https://www.instagram.com/t.___ng318/" target="_blank" class="contact-link">
+                            <i class="fab fa-instagram"></i>
+                            <span>Instagram</span>
+                        </a>
+                        <a href="mailto:qwq12399@gmail.com" class="contact-link">
+                            <i class="fas fa-envelope"></i>
+                            <span>qwq12399@gmail.com</span>
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+    <!-- EmailJS SDK -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // 初始化 EmailJS
+        (function(){
+            emailjs.init("3axTPMrLuP5XJ_hsI"); // EmailJS Public Key
+        })();
+
+        // 處理表單提交
+        document.getElementById('contact-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            const submitBtn = this.querySelector('.submit-btn');
+            const messageDiv = document.getElementById('form-message');
+            const originalBtnText = submitBtn.textContent;
+            
+            // 顯示載入狀態
+            submitBtn.textContent = '送出中...';
+            submitBtn.disabled = true;
+            messageDiv.textContent = '';
+            messageDiv.className = 'form-message';
+            
+            // 獲取表單數據
+            const templateParams = {
+                from_email: document.getElementById('email').value,
+                message: document.getElementById('description').value,
+                to_email: 'qwq12399@gmail.com'
+            };
+            
+            // 發送郵件
+            emailjs.send('service_h9u0fzq', 'template_0d86ptg', templateParams)
+                .then(function(response) {
+                    // 成功後跳轉到成功頁面
+                    window.location.href = 'success.html';
+                }, function(error) {
+                    // 失敗
+                    console.error('EmailJS 錯誤:', error);
+                    let errorMessage = '發送失敗，請稍後再試。';
+                    
+                    // 如果是配置錯誤，顯示更詳細的訊息
+                    if (error.text && error.text.includes('Invalid') || error.text && error.text.includes('template')) {
+                        errorMessage = '發送失敗：請確認 EmailJS 配置是否正確（Public Key、Service ID、Template ID）。';
+                    } else if (error.status === 400 || error.status === 401 || error.status === 403) {
+                        errorMessage = '發送失敗：EmailJS 配置錯誤，請檢查設置。';
+                    }
+                    
+                    messageDiv.textContent = errorMessage;
+                    messageDiv.className = 'form-message error';
+                    submitBtn.textContent = originalBtnText;
+                    submitBtn.disabled = false;
+                });
+        });
+    </script>
+</body>
+</html>
